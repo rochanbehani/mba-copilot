@@ -844,7 +844,7 @@ export default function Home() {
               onMouseDown={handleMouseDown}
               className="absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-columbia-400 transition-colors group"
               style={{
-                backgroundColor: isResizing ? '#93c5fd' : 'transparent'
+                backgroundColor: isResizing ? '#a5b4fc' : 'transparent'
               }}
             >
               <div className="absolute top-0 right-0 w-1 h-full group-hover:w-1 group-hover:bg-columbia-500" />
@@ -855,7 +855,7 @@ export default function Home() {
         {/* Main Chat Area */}
         <main className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center gap-4">
+          <header className="sticky top-0 z-10 bg-white/80 backdrop-blur-md border-b border-indigo-100 px-4 sm:px-6 py-4 flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
@@ -864,7 +864,7 @@ export default function Home() {
               <Menu className="w-5 h-5 text-slate-600" />
             </button>
             <div className="flex-1">
-              <h1 className="text-xl font-semibold text-slate-800">MBA Copilot</h1>
+              <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-columbia-700 to-violet-600 bg-clip-text text-transparent">MBA Copilot</h1>
               <div className="flex items-center gap-3">
                 <p className="text-sm text-slate-500 hidden sm:block">
                   Searching {searchScope}
@@ -919,8 +919,10 @@ export default function Home() {
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="max-w-2xl mx-auto text-center py-8 sm:py-12">
-                <Sparkles className="w-12 h-12 mx-auto mb-4 text-columbia-500" />
-                <h2 className="text-2xl font-semibold text-slate-800 mb-2">
+                <div className="w-20 h-20 mx-auto mb-5 rounded-3xl bg-gradient-to-br from-columbia-500 to-violet-500 shadow-lg shadow-indigo-300/50 flex items-center justify-center">
+                  <Sparkles className="w-10 h-10 text-white" />
+                </div>
+                <h2 className="text-3xl font-bold tracking-tight text-slate-800 mb-3">
                   Welcome to MBA Copilot
                 </h2>
                 <p className="text-slate-600 mb-8">
@@ -932,7 +934,7 @@ export default function Home() {
                     <button
                       key={i}
                       onClick={() => setInput(q)}
-                      className="p-3 text-left text-sm text-slate-600 bg-white border border-slate-200 rounded-lg hover:border-columbia-400 hover:bg-columbia-50 transition-colors"
+                      className="p-4 text-left text-sm text-slate-600 bg-white border border-indigo-100 rounded-2xl shadow-soft hover:-translate-y-0.5 hover:border-columbia-400 hover:bg-columbia-50 transition-all"
                     >
                       {q}
                     </button>
@@ -949,9 +951,9 @@ export default function Home() {
                     <div
                       className={`max-w-[90%] sm:max-w-[85%] ${
                         msg.role === 'user'
-                          ? 'bg-columbia-600 text-white'
-                          : 'bg-white border border-slate-200'
-                      } rounded-2xl px-4 py-3 shadow-sm`}
+                          ? 'bg-gradient-to-br from-columbia-600 to-violet-600 text-white rounded-br-md'
+                          : 'bg-white border border-indigo-100 rounded-bl-md'
+                      } rounded-2xl px-4 py-3 shadow-soft`}
                     >
                       <div
                         className={`markdown-content ${
@@ -1029,7 +1031,7 @@ export default function Home() {
           </div>
 
           {/* Input */}
-          <div className="border-t border-slate-200 bg-white p-4">
+          <div className="border-t border-indigo-100 bg-white/80 backdrop-blur-md p-4">
             <form onSubmit={handleSubmit} className="max-w-3xl mx-auto flex gap-3">
               <input
                 type="text"
@@ -1044,13 +1046,13 @@ export default function Home() {
                         ? 'No documents ticked: tick one in the sidebar to search it...'
                         : `Ask about ${searchScope}...`
                 }
-                className="flex-1 px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-columbia-500 focus:border-transparent transition-shadow"
+                className="flex-1 px-5 py-3 border border-indigo-200 bg-white rounded-full shadow-soft focus:outline-none focus:ring-2 focus:ring-columbia-500 focus:border-transparent transition-shadow"
                 disabled={isLoading}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading || !documentsLoaded}
-                className="px-4 py-3 bg-columbia-600 text-white rounded-xl hover:bg-columbia-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                className="px-5 py-3 bg-gradient-to-br from-columbia-600 to-violet-600 text-white rounded-full shadow-md shadow-indigo-300/50 hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition"
                 title={documentsLoaded ? 'Send message' : 'Waiting for your documents to load'}
               >
                 <Send className="w-5 h-5" />

@@ -39,11 +39,11 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-columbia-50 via-white to-violet-50 p-4">
+      <div className="bg-white rounded-3xl shadow-xl shadow-indigo-200/50 border border-indigo-100 p-8 w-full max-w-md">
         <div className="flex justify-center mb-6">
-          <div className="w-16 h-16 bg-columbia-100 rounded-full flex items-center justify-center">
-            <Lock className="w-8 h-8 text-columbia-600" />
+          <div className="w-16 h-16 bg-gradient-to-br from-columbia-500 to-violet-500 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-300/50">
+            <Lock className="w-8 h-8 text-white" />
           </div>
         </div>
 
