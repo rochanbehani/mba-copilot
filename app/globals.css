@@ -87,3 +87,110 @@ body {
 .loading-dot:nth-child(1) { animation-delay: 0s; }
 .loading-dot:nth-child(2) { animation-delay: 0.2s; }
 .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ---------- Dark theme ----------
+   Applied when <html class="dark">. It remaps the light utility colors used across the app,
+   so components need no per-element dark: variants. Toggle: app/components/ThemeToggle.tsx. */
+.dark {
+  color-scheme: dark;
+  --background: #0b0e1a;
+  --foreground: #e2e8f0;
+}
+
+.dark body {
+  background:
+    radial-gradient(900px 500px at 100% -10%, rgba(99, 102, 241, 0.18), transparent 60%),
+    radial-gradient(700px 400px at -10% 110%, rgba(139, 92, 246, 0.14), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+/* Surfaces */
+.dark .bg-white { background-color: #151a2e; }
+.dark .bg-white\/80 { background-color: rgba(21, 26, 46, 0.8); }
+.dark .bg-white\/50 { background-color: rgba(21, 26, 46, 0.5); }
+.dark .bg-slate-50,
+.dark .hover\:bg-slate-50:hover { background-color: #1a2038; }
+.dark .bg-slate-100,
+.dark .hover\:bg-slate-100:hover { background-color: #212843; }
+.dark .bg-slate-200,
+.dark .hover\:bg-slate-200:hover { background-color: #2a3252; }
+.dark .bg-columbia-50,
+.dark .hover\:bg-columbia-50:hover,
+.dark .bg-blue-50\/50 { background-color: rgba(99, 102, 241, 0.14); }
+.dark .bg-columbia-100,
+.dark .hover\:bg-columbia-100:hover { background-color: rgba(99, 102, 241, 0.24); }
+.dark .bg-red-50,
+.dark .hover\:bg-red-50:hover { background-color: rgba(239, 68, 68, 0.14); }
+.dark .bg-red-100 { background-color: rgba(239, 68, 68, 0.22); }
+.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14); }
+
+/* Gradients that start or end on light colors */
+.dark .from-slate-50 {
+  --tw-gradient-from: #1a2038 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(26 32 56 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.dark .to-slate-100 { --tw-gradient-to: #212843 var(--tw-gradient-to-position); }
+.dark .from-columbia-50 {
+  --tw-gradient-from: #151a3a var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(21 26 58 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+.dark .via-white {
+  --tw-gradient-stops: var(--tw-gradient-from), #0b0e1a var(--tw-gradient-via-position),
+    var(--tw-gradient-to);
+}
+.dark .to-violet-50 { --tw-gradient-to: #1c1537 var(--tw-gradient-to-position); }
+
+/* Text */
+.dark .text-slate-800 { color: #f1f5f9; }
+.dark .text-slate-700 { color: #e2e8f0; }
+.dark .text-slate-600 { color: #cbd5e1; }
+.dark .text-slate-500 { color: #94a3b8; }
+.dark .text-slate-400 { color: #7c88a3; }
+.dark .text-columbia-600,
+.dark .text-columbia-700,
+.dark .text-columbia-800,
+.dark .hover\:text-columbia-600:hover,
+.dark .hover\:text-columbia-800:hover { color: #a5b4fc; }
+.dark .text-red-500,
+.dark .text-red-600,
+.dark .text-red-700,
+.dark .hover\:text-red-600:hover { color: #fca5a5; }
+.dark .text-amber-600,
+.dark .text-amber-700,
+.dark .text-amber-800,
+.dark .text-amber-900 { color: #fcd34d; }
+.dark .text-green-600 { color: #4ade80; }
+.dark .text-yellow-600 { color: #facc15; }
+
+/* Borders */
+.dark .border-slate-100,
+.dark .border-indigo-100 { border-color: #232a47; }
+.dark .border-slate-200,
+.dark .border-indigo-200 { border-color: #2c3556; }
+.dark .border-slate-300 { border-color: #38426a; }
+.dark .border-red-200 { border-color: rgba(239, 68, 68, 0.4); }
+.dark .border-amber-200,
+.dark .border-amber-300 { border-color: rgba(245, 158, 11, 0.4); }
+.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #232a47; }
+
+/* Form fields (some have no explicit background) */
+.dark input,
+.dark textarea,
+.dark select { background-color: #151a2e; color: #f1f5f9; }
+.dark input::placeholder,
+.dark textarea::placeholder { color: #7c88a3; }
+
+/* Scrollbars and markdown */
+.dark ::-webkit-scrollbar-thumb { background: #2f3960; }
+.dark ::-webkit-scrollbar-thumb:hover { background: #46538a; }
+.dark .markdown-content code { background-color: #212843; }
+.dark .markdown-content blockquote { border-color: #38426a; color: #94a3b8; }
+
+/* Softer glow on dark surfaces */
+.dark .shadow-indigo-200\/50 {
+  --tw-shadow-color: rgb(99 102 241 / 0.18);
+  --tw-shadow: var(--tw-shadow-colored);
+}

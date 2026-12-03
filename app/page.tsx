@@ -20,6 +20,7 @@ import DocumentTree from './components/DocumentTree';
 import PasswordGate from './components/PasswordGate';
 import SetupDiagnostics from './components/SetupDiagnostics';
 import SettingsModal, { loadSettings } from './components/SettingsModal';
+import ThemeToggle from './components/ThemeToggle';
 import type {
   ChatResponse,
   ChatSettings,
@@ -906,6 +907,7 @@ export default function Home() {
             >
               <MessageSquarePlus className="w-5 h-5 text-slate-600" />
             </button>
+            <ThemeToggle />
             <button
               onClick={() => setSettingsOpen(true)}
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
