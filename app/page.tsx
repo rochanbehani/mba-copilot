@@ -5,6 +5,7 @@ import {
   ChevronRight,
   FileText,
   FolderUp,
+  GraduationCap,
   Menu,
   MessageSquarePlus,
   Send,
@@ -118,6 +119,8 @@ function writeStoredList(key: string, list: string[]): void {
 
 export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
+  // The quiz questions while a quiz is waiting for the student's answers, else null.
+  const [quizQuestions, setQuizQuestions] = useState<string | null>(null);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [documents, setDocuments] = useState<Document[]>([]);
@@ -250,17 +253,18 @@ export default function Home() {
     }
   }, [error]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!input.trim() || isLoading) return;
+  // Sends one question through the normal chat flow. `display` is what the chat shows;
+  // `apiMessage` is what the copilot receives (they differ for quiz prompts). Returns the
+  // answer text, or null when nothing was sent or the request failed.
+  const ask = async (display: string, apiMessage: string = display): Promise<string | null> => {
+    if (isLoading) return null;
     // undefined searches every document, [] none, and null means the document list
     // hasn't loaded, so the ticks can't be honoured yet (see lib/selection.ts).
     const scope = retrievalScope(selectedDocIds, documents.map((d) => d.id), documentsLoaded);
-    if (scope === null) return;
+    if (scope === null) return null;
 
-    const userMessage = input.trim();
     setInput('');
-    setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
+    setMessages((prev) => [...prev, { role: 'user', content: display }]);
     setIsLoading(true);
     setError(null);
 
@@ -269,7 +273,7 @@ export default function Home() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: userMessage,
+          message: apiMessage,
           history: messages.map(({ role, content }) => ({ role, content })), // Only send role and content, not sources
           settings: settings,
           document_ids: scope,
@@ -291,6 +295,7 @@ export default function Home() {
           weakMatches: data.weak_matches,
         },
       ]);
+      return data.answer;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'An error occurred';
       setError(errorMessage);
@@ -301,9 +306,46 @@ export default function Home() {
           content: 'Sorry, I encountered an error. Please try again.',
         },
       ]);
+      return null;
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!input.trim() || isLoading) return;
+    const userMessage = input.trim();
+
+    if (quizQuestions) {
+      // These are the student's quiz answers. The copilot gets the questions too, so it finds
+      // the passages that hold the right answers (answers like "1A 2C" match nothing alone).
+      const questions = quizQuestions;
+      setQuizQuestions(null);
+      await ask(
+        userMessage,
+        `Grade my quiz answers. These are the questions I was asked:\n\n${questions}\n\n` +
+          `My answers: ${userMessage}\n\n` +
+          'For each question, say whether I was right and give the correct answer with a ' +
+          'one-sentence explanation from my documents, naming the document ' +
+          '(Source: filename). End with my score out of 5 and one thing to review.',
+      );
+      return;
+    }
+    await ask(userMessage);
+  };
+
+  const startQuiz = async () => {
+    const topic = input.trim();
+    const subject = topic ? `"${topic}"` : 'my selected documents';
+    const answer = await ask(
+      `Quiz me on ${topic ? topic : 'my selected documents'}`,
+      `Quiz me on ${subject}. Write exactly 5 multiple-choice questions, each with options ` +
+        'A to D, that test understanding of the key ideas in the excerpts rather than trivia. ' +
+        'Number them 1 to 5. Do not reveal the answers or give hints. End by asking me to ' +
+        "reply with my answers like '1A 2C 3B 4D 5A'.",
+    );
+    if (answer) setQuizQuestions(answer);
   };
 
   const processFiles = useCallback(async (files: File[]) => {
@@ -674,6 +716,7 @@ export default function Home() {
       return;
     }
     setMessages([]);
+    setQuizQuestions(null);
     setInput('');
     setError(null);
     setExpandedSources(new Set());
@@ -942,6 +985,11 @@ export default function Home() {
                     </button>
                   ))}
                 </div>
+                <p className="mt-6 text-sm text-slate-500">
+                  Studying for something? Tick your documents and press{' '}
+                  <span className="font-semibold text-columbia-600">Quiz me</span> for a 5-question
+                  quiz. Type a topic first to focus it.
+                </p>
               </div>
             ) : (
               <div className="max-w-3xl mx-auto space-y-6">
@@ -1034,13 +1082,27 @@ export default function Home() {
 
           {/* Input */}
           <div className="border-t border-indigo-100 bg-white/80 backdrop-blur-md p-4">
+            {quizQuestions && (
+              <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between gap-3 rounded-xl bg-columbia-50 border border-columbia-200 px-4 py-2 text-sm text-columbia-700">
+                <span>Quiz in progress: type your answers, like 1A 2C 3B 4D 5A.</span>
+                <button
+                  type="button"
+                  onClick={() => setQuizQuestions(null)}
+                  className="text-xs font-semibold underline"
+                >
+                  Cancel quiz
+                </button>
+              </div>
+            )}
             <form onSubmit={handleSubmit} className="max-w-3xl mx-auto flex gap-3">
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder={
-                  !documentsLoaded
+                  quizQuestions
+                    ? 'Type your answers, like 1A 2C 3B 4D 5A...'
+                    : !documentsLoaded
                     ? (documentsError ?? 'Loading your documents...')
                     : documents.length === 0
                       ? 'Upload documents to get started...'
@@ -1051,6 +1113,22 @@ export default function Home() {
                 className="flex-1 px-5 py-3 border border-indigo-200 bg-white rounded-full shadow-soft focus:outline-none focus:ring-2 focus:ring-columbia-500 focus:border-transparent transition-shadow"
                 disabled={isLoading}
               />
+              <button
+                type="button"
+                onClick={startQuiz}
+                disabled={
+                  isLoading ||
+                  !documentsLoaded ||
+                  documents.length === 0 ||
+                  searchScope === 'no documents' ||
+                  quizQuestions !== null
+                }
+                className="flex items-center gap-2 px-4 py-3 bg-white text-columbia-600 border border-columbia-300 rounded-full shadow-soft hover:bg-columbia-50 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                title="Quiz me on the ticked documents (type a topic first to focus it)"
+              >
+                <GraduationCap className="w-5 h-5" />
+                <span className="hidden sm:inline text-sm font-medium">Quiz me</span>
+              </button>
               <button
                 type="submit"
                 disabled={!input.trim() || isLoading || !documentsLoaded}
